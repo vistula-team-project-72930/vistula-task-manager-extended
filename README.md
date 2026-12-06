@@ -1,211 +1,169 @@
-# Vistula Task Manager Extended
+# TaskFlow
 
-Advanced Task Manager with task categories, filters and statistics.
-Practical Assignment – Advanced Task Manager & Team Collaboration, Team Project – IT, Vistula University.
+TaskFlow is my solution of the optional assignment **Advanced Task Manager & Team Collaboration** (Team Project – IT, Vistula University).
+It is a static web app (HTML + CSS + JavaScript on GitHub Pages) that stores everything in a Supabase PostgreSQL database and talks to it only through the Supabase REST API.
 
-- **Student ID:** 72930
-- **GitHub account:** [vistula-team-project-72930](https://github.com/vistula-team-project-72930)
-- **Deployed application:** https://vistula-team-project-72930.github.io/vistula-task-manager-extended/
-- **Statistics page:** https://vistula-team-project-72930.github.io/vistula-task-manager-extended/statistics.html
-- **Application information:** https://vistula-team-project-72930.github.io/vistula-task-manager-extended/info.json
-- **Repository:** https://github.com/vistula-team-project-72930/vistula-task-manager-extended
-
-## Features
-
-- Display, create, edit and delete tasks, and mark them as completed or incomplete.
-- Display the available categories and create new ones.
-- Assign a category to a new task and change the category of an existing task.
-- Show the category name next to each task.
-- Filter tasks by category and/or completion status. For example, **Incomplete** + **University** shows only the incomplete tasks in the University category. The page displays the exact REST request that was sent.
-- `statistics.html` shows live statistics calculated from the database. It was contributed by my partner through a Pull Request.
-
-All data is stored in Supabase (PostgreSQL) and remains available after refreshing the page. The front end is plain HTML, CSS and JavaScript hosted on GitHub Pages. No backend server is used. JavaScript talks directly to the Supabase REST API with `fetch()`.
-
-## Project files
-
-| File | Purpose |
+| | |
 | --- | --- |
-| `index.html`, `style.css` | Main application page |
-| `app.js` | User interface logic: forms, filters, rendering |
-| `api.js` | All communication with the Supabase REST API |
-| `statistics.html` | Statistics page (partner's Pull Request) |
-| `config.json` | Public Supabase configuration (project URL + publishable key) |
-| `info.json` | Application information: `studentId`, `applicationName`, `version` |
-| `database.sql` | SQL that creates the tables, the relationship, RLS policies and demo data |
-| `tests/` | Automated API and browser tests (mock database) |
-| `scripts/check-live.mjs` | Live test of every REST request against the real database |
+| Student ID | **72930** |
+| Live application | https://vistula-team-project-72930.github.io/vistula-task-manager-extended/ |
+| Statistics | https://vistula-team-project-72930.github.io/vistula-task-manager-extended/statistics.html |
+| info.json | https://vistula-team-project-72930.github.io/vistula-task-manager-extended/info.json |
+| Partner | student 73701 – [vistula-team-project-73701](https://github.com/vistula-team-project-73701) |
 
-## Database structure
+## What the app can do
 
-The demonstration database is a **separate Supabase project**. The database from Practical Assignment 1 is not changed. Run [`database.sql`](database.sql) in the Supabase SQL Editor to create it.
+**Tasks:** list, add (button *+ New task*), edit, delete, and tick the checkbox to switch between completed and incomplete.
 
-### Table `categories`
+**Categories:**
+- The *Categories* card lists all categories with their ids.
+- A new category can be added with the small form under the list.
+- Every task gets a category in the task dialog, and the category can be changed later with *Edit*.
+- The category name is shown as a coloured tag on every task.
 
-| Column | Type | Constraints |
+**Filters:**
+- Click a category chip to filter by category.
+- Use the *Status* drop-down (All / Incomplete / Completed) to filter by completion status.
+- Both filters work together. For example, *University* + *Incomplete* shows only unfinished university tasks.
+- The exact REST request is printed above the list ("Request sent").
+
+**Statistics:** `statistics.html` was added by my partner through a Pull Request.
+
+## Repository layout
+
+```
+index.html          main page
+css/app.css         styles
+js/rest.js          Supabase REST client (all HTTP requests are built here)
+js/main.js          user interface: rendering, dialog, filters, events
+statistics.html     statistics page (Pull Request from student 73701)
+config.json         public Supabase configuration (URL + publishable key)
+info.json           studentId, applicationName, version
+database.sql        tables, foreign key, RLS policies, sample data
+tests/              unit tests (node:test) and browser tests (Playwright)
+scripts/live-check.mjs   checks every REST request against the real database
+```
+
+## Database
+
+The data lives in its own Supabase project (`vistula-task-manager-extended-72930`). It is separate from the database used in Practical Assignment 1. The complete schema is in [database.sql](database.sql).
+
+**categories**
+
+| column | type | notes |
 | --- | --- | --- |
-| `id` | `BIGINT` | **Primary key**, generated automatically (`generated by default as identity`) |
-| `name` | `TEXT` | `NOT NULL`, unique, not blank |
+| id | BIGINT | primary key, identity (generated automatically) |
+| name | TEXT | required, must be unique |
 
-### Table `tasks`
+**tasks**
 
-| Column | Type | Constraints |
+| column | type | notes |
 | --- | --- | --- |
-| `id` | `BIGINT` | **Primary key**, generated automatically |
-| `title` | `TEXT` | `NOT NULL`, not blank |
-| `description` | `TEXT` | Optional |
-| `completed` | `BOOLEAN` | `NOT NULL`, default `false` |
-| `category_id` | `BIGINT` | `NOT NULL`, **foreign key** → `categories.id` (`ON DELETE RESTRICT`), indexed |
+| id | BIGINT | primary key, identity |
+| title | TEXT | required |
+| description | TEXT | optional |
+| completed | BOOLEAN | default `FALSE` |
+| category_id | BIGINT | required, **foreign key** referencing `categories.id` |
+
+### How tasks and categories are related
+
+`categories` and `tasks` are in a **one-to-many** relationship:
+
+```
+ categories                 tasks
+ ┌────────────┐            ┌──────────────────┐
+ │ id   (PK)  │ 1 ─────── ∞│ category_id (FK) │
+ │ name       │            │ id (PK), title,  │
+ └────────────┘            │ description,     │
+                           │ completed        │
+                           └──────────────────┘
+```
+
+- The primary key `categories.id` identifies one category.
+- The foreign key `tasks.category_id` stores the id of the category a task belongs to.
+- One category row can be referenced by many task rows, but each task row has exactly one `category_id`. It is `NOT NULL`, so a task cannot exist without a category.
+- PostgreSQL checks the foreign key. Saving a task with a `category_id` that does not exist fails (error 23503).
+- `ON DELETE RESTRICT` blocks deleting a category that still has tasks.
+
+Because of this foreign key, Supabase lets us ask for the related row in the same request. `select=*,categories(name)` works like this SQL:
 
 ```sql
-create table public.categories (
-  id   bigint generated by default as identity primary key,
-  name text not null unique
-);
-
-create table public.tasks (
-  id          bigint generated by default as identity primary key,
-  title       text not null,
-  description text,
-  completed   boolean not null default false,
-  category_id bigint not null references public.categories (id) on delete restrict
-);
+SELECT tasks.*, categories.name
+FROM tasks
+JOIN categories ON categories.id = tasks.category_id;
 ```
 
-## Relationship between tasks and categories
+### Security (RLS)
 
-The relationship is **one-to-many** (1 : N):
+Row Level Security is switched on for both tables. The website uses only the **publishable** key (role `anon`). The policies allow it to read and add categories, and to read, add, edit and delete tasks. There is no policy for changing or deleting categories, so the public site cannot do that. No secret key, service role key or database password is stored in this repository.
 
-```
-categories (1) ───────< tasks (N)
-  id  PK                 id           PK
-  name                   title
-                         description
-                         completed
-                         category_id  FK → categories.id
-```
+## REST API examples
 
-- A **primary key** (`id`) uniquely identifies each row in its table.
-- A **foreign key** (`tasks.category_id`) stores the primary key of a row in another table. PostgreSQL only accepts a `category_id` that exists in `categories.id`. Otherwise the insert or update fails with error `23503`.
-- Each task belongs to **exactly one** category because `category_id` is `NOT NULL` and holds one value.
-- A category can contain **many** tasks because many task rows may store the same `category_id`.
-- `ON DELETE RESTRICT` prevents deleting a category that still has tasks, so no task points to a missing category.
+All requests go to `https://dbjgfbvzpkoufiijsqom.supabase.co/rest/v1` and need the header `apikey: <publishable key from config.json>`.
 
-Supabase (PostgREST) detects this foreign key automatically. That is why one request can return a task together with its category name: `select=*,categories(name)`. In SQL this corresponds to a join:
-
-```sql
-select t.*, c.name as category
-from tasks t
-join categories c on c.id = t.category_id;
-```
-
-### Row Level Security
-
-RLS is enabled on both tables. The application has no login, so the public `anon` role, used with the publishable key, has one policy per allowed operation:
-
-| Table | Allowed operations for `anon` |
-| --- | --- |
-| `categories` | `SELECT`, `INSERT` |
-| `tasks` | `SELECT`, `INSERT`, `UPDATE`, `DELETE` |
-
-Categories cannot be modified or deleted from the public website. Only the publishable key (`sb_publishable_...`) is published in `config.json`. Secret keys, service role keys and database passwords are never committed.
-
-## REST API requests
-
-Base URL: `https://<PROJECT_REF>.supabase.co/rest/v1`. Every request sends the header `apikey: <publishable key>`. The real values are in [`config.json`](config.json).
-
-| Method | Endpoint | Used in the app for |
+| Method | Endpoint | Description |
 | --- | --- | --- |
-| `GET` | `/categories?select=*` | Category list, category selects and filter |
-| `POST` | `/categories` | "New category" form |
-| `GET` | `/tasks?select=*,categories(name)` | Task list with category names |
-| `GET` | `/tasks?category_id=eq.1` | Category filter |
-| `GET` | `/tasks?completed=eq.false` | "Incomplete" filter |
-| `PATCH` | `/tasks?id=eq.1` | Edit task, change category, mark completed/incomplete |
-| `POST` | `/tasks` | Create task |
-| `DELETE` | `/tasks?id=eq.1` | Delete task |
+| GET | `/categories?select=*` | Retrieve all categories |
+| POST | `/categories` | Create a category |
+| GET | `/tasks?select=*,categories(name)` | Retrieve tasks together with category names |
+| GET | `/tasks?category_id=eq.1` | Retrieve tasks from a selected category |
+| GET | `/tasks?completed=eq.false` | Retrieve incomplete tasks |
+| PATCH | `/tasks?id=eq.7` | Update a task, including its category |
 
-Filters can be combined. The app sends, for example:
+Try them from a terminal:
 
-```
-GET /tasks?select=*,categories(name)&category_id=eq.1&completed=eq.false
-```
+```bash
+API=https://dbjgfbvzpkoufiijsqom.supabase.co/rest/v1
+KEY=sb_publishable_3TokZh0L13P1flwnb043qg_M6xmgoqP
 
-### Examples with `curl`
+curl "$API/categories?select=*" -H "apikey: $KEY"
 
-```sh
-URL=https://<PROJECT_REF>.supabase.co/rest/v1
-KEY=sb_publishable_...
+curl -X POST "$API/categories" -H "apikey: $KEY" -H "Content-Type: application/json" \
+     -H "Prefer: return=representation" -d '{"name":"Hobby"}'
 
-# Retrieve all categories
-curl "$URL/categories?select=*" -H "apikey: $KEY"
+curl "$API/tasks?select=*,categories(name)" -H "apikey: $KEY"
 
-# Create a category
-curl -X POST "$URL/categories" -H "apikey: $KEY" \
-  -H "Content-Type: application/json" -H "Prefer: return=representation" \
-  -d '{"name": "Sport"}'
+curl "$API/tasks?category_id=eq.1" -H "apikey: $KEY"
 
-# Retrieve tasks together with category names
-curl "$URL/tasks?select=*,categories(name)" -H "apikey: $KEY"
+curl "$API/tasks?completed=eq.false" -H "apikey: $KEY"
 
-# Retrieve tasks from category 1 (University)
-curl "$URL/tasks?category_id=eq.1" -H "apikey: $KEY"
-
-# Retrieve incomplete tasks
-curl "$URL/tasks?completed=eq.false" -H "apikey: $KEY"
-
-# Update task 1, including its category
-curl -X PATCH "$URL/tasks?id=eq.1" -H "apikey: $KEY" \
-  -H "Content-Type: application/json" -H "Prefer: return=representation" \
-  -d '{"title": "Prepare database presentation", "category_id": 2, "completed": true}'
+# move task 7 to category 2 and mark it as completed
+curl -X PATCH "$API/tasks?id=eq.7" -H "apikey: $KEY" -H "Content-Type: application/json" \
+     -H "Prefer: return=representation" -d '{"category_id":2,"completed":true}'
 ```
 
-### Example in JavaScript (simplified from `api.js`)
+Filters can be combined with `&`:
+`GET /tasks?select=*,categories(name)&category_id=eq.1&completed=eq.false`.
+
+In JavaScript (see `js/rest.js`) a request looks like this:
 
 ```js
-const { supabaseUrl, supabasePublishableKey } = await (await fetch("config.json")).json();
-
-const response = await fetch(`${supabaseUrl}/rest/v1/tasks?select=*,categories(name)&completed=eq.false`, {
+const response = await fetch(`${supabaseUrl}/rest/v1/tasks?select=*,categories(name)&category_id=eq.1`, {
   headers: { apikey: supabasePublishableKey }
 });
-const tasks = await response.json();
-// [{ "id": 1, "title": "...", "completed": false, "category_id": 1, "categories": { "name": "University" } }]
+const tasks = await response.json(); // [{ id, title, ..., category_id, categories: { name } }]
 ```
 
-## Setup
+## Running it yourself
 
-1. Create a new Supabase project for the demonstration.
-2. Open **SQL Editor**, paste [`database.sql`](database.sql) and run it. It creates both tables, the foreign key, RLS policies and sample data (University, Work, Personal).
-3. In **Project Settings → API Keys**, copy the project URL and the **publishable** key into `config.json`:
+1. Create a Supabase project and run `database.sql` in the SQL Editor.
+2. Put the project URL and the publishable key into `config.json`.
+3. Start a local server with `python main.py` and open http://127.0.0.1:8000. Opening the file directly does not work, because ES modules and `config.json` must be loaded over HTTP.
+4. Deployment: GitHub → Settings → Pages → *Deploy from a branch* → `main` / root.
 
-   ```json
-   {
-     "supabaseUrl": "https://YOUR_PROJECT_REF.supabase.co",
-     "supabasePublishableKey": "sb_publishable_YOUR_PUBLIC_KEY"
-   }
-   ```
+Tests:
 
-4. Push to `main` and enable **Settings → Pages → Deploy from a branch → main / (root)**.
-
-To run locally: `python main.py`, then open http://127.0.0.1:8000/. A `file://` URL does not work because the app loads JSON and JavaScript modules over HTTP.
-
-## Tests
-
-```sh
+```bash
 npm ci
-npm test                         # API unit tests (requests, filters, errors)
+npm test                 # js/rest.js unit tests
 npx playwright install chromium
-npm run test:e2e                 # browser tests with a mock database, desktop + mobile
-npm run test:live                # every REST request against the real Supabase database
+npm run test:e2e         # browser tests with a fake backend
+npm run test:live        # real requests against Supabase
 ```
 
-## Team collaboration
+## Pull Requests (team collaboration)
 
-I worked in a pair with student **73701** ([vistula-team-project-73701](https://github.com/vistula-team-project-73701)).
+My partner (73701) and I each added a statistics page to the other's repository through a Pull Request. The repository owner reviewed and merged it.
 
-- My partner implemented `statistics.html` in this repository through a Pull Request. I reviewed and merged it.
-- I implemented the equivalent statistics page in my partner's repository through a Pull Request, which my partner reviewed and merged.
-
-Merged Pull Requests:
-
-- **Partner's contribution to this repository:** [Add statistics page - 73701](https://github.com/vistula-team-project-72930/vistula-task-manager-extended/pull/1) (author: 73701, reviewed and merged by 72930)
-- **My contribution to my partner's repository:** [Add statistics page - 72930](https://github.com/vistula-team-project-73701/vistula-task-manager-extended/pull/1) (author: 72930, reviewed and merged by 73701)
+- **Statistics page added to my repository by my partner:** [Add statistics page - 73701](https://github.com/vistula-team-project-72930/vistula-task-manager-extended/pull/1)
+- **Statistics page I added to my partner's repository:** [Add statistics page - 72930](https://github.com/vistula-team-project-73701/vistula-task-manager-extended/pull/1)

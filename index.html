@@ -1,94 +1,94 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Task manager with categories, filters and statistics for the Vistula Team Project course.">
-  <title>Task Manager Extended</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%231b4338'/%3E%3Cpath d='m11 20 6 6 12-13' fill='none' stroke='%23d9edb5' stroke-width='4'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow – Task Manager</title>
+  <meta name="description" content="TaskFlow: tasks grouped in categories, stored in Supabase.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b4bdb'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="index.html" aria-label="Task Manager home"><span class="brand-mark" aria-hidden="true">✓</span> Vistula <span class="brand-divider">/</span> Team Project</a>
-    <span class="student-badge">Student ID <strong id="student-id">72930</strong></span>
-  </header>
-  <main class="workspace">
-    <section class="page-heading" aria-labelledby="page-title">
-      <div><p class="eyebrow">TASKS · CATEGORIES · FILTERS</p><h1 id="page-title">Task Manager<span class="heading-dot" aria-hidden="true">.</span></h1><p class="page-intro">Organise your work by category and see what is left to do.</p></div>
-      <nav class="page-links" aria-label="Application pages">
-        <a id="statistics-link" class="page-link" href="statistics.html">Statistics <span aria-hidden="true">↗</span></a>
-        <a class="page-link" href="info.json">Application info <span aria-hidden="true">↗</span></a>
-      </nav>
-    </section>
-    <section class="overview" aria-label="Tasks in the current view">
-      <div><span class="stat-label">Shown tasks</span><strong id="total-count">0</strong></div>
-      <div><span class="stat-label">Incomplete</span><strong id="active-count">0</strong></div>
-      <div><span class="stat-label">Completed</span><strong id="completed-count">0</strong></div>
-      <div class="overview-note"><span aria-hidden="true">✳</span><p id="overview-note">Counts follow<br>the active filters.</p></div>
-    </section>
-    <div id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true">Connecting to your task list…</div>
-    <div class="workspace-grid">
-      <div class="side-column">
-        <section class="form-panel" aria-labelledby="form-heading">
-          <div class="panel-heading"><span class="section-number">01</span><h2 id="form-heading">Add a task</h2></div>
-          <p class="panel-description" id="form-description">Give the task a title, choose its category and add details if needed.</p>
-          <form id="task-form" aria-describedby="form-description">
-            <label for="task-title">Task title <span class="required-label">required</span></label>
-            <input id="task-title" name="title" type="text" placeholder="What needs to get done?" required maxlength="200" autocomplete="off" disabled>
-            <label for="task-category">Category <span class="required-label">required</span></label>
-            <select id="task-category" name="category_id" required disabled>
-              <option value="">Choose a category…</option>
-            </select>
-            <label for="task-description">Description <span class="optional-label">optional</span></label>
-            <textarea id="task-description" name="description" placeholder="Add a little context…" rows="4" maxlength="5000" disabled></textarea>
-            <button id="task-submit" class="button button-primary" type="submit" disabled>Add task <span aria-hidden="true">+</span></button>
-            <button id="cancel-edit" class="button button-secondary" type="button" hidden>Cancel editing</button>
-          </form>
-        </section>
-        <section class="form-panel category-panel" aria-labelledby="category-heading">
-          <div class="panel-heading"><span class="section-number">02</span><h2 id="category-heading">Categories</h2></div>
-          <p class="panel-description">Every task belongs to one category. A category can contain many tasks.</p>
-          <ul id="category-list" class="category-list" aria-label="Available categories"><li class="category-empty">Loading categories…</li></ul>
-          <form id="category-form" class="category-form">
-            <label for="category-name">New category</label>
-            <div class="inline-field">
-              <input id="category-name" name="name" type="text" placeholder="e.g. Sport" required maxlength="60" autocomplete="off" disabled>
-              <button id="category-submit" class="button button-primary" type="submit" disabled>Add</button>
-            </div>
-          </form>
-        </section>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true">✔</span>TaskFlow</a>
+      <div class="topbar-links">
+        <a href="index.html" class="active" aria-current="page">Tasks</a>
+        <a href="statistics.html" id="statistics-link">Statistics</a>
+        <a href="info.json">info.json</a>
       </div>
-      <section class="list-panel" aria-labelledby="list-heading">
-        <div class="list-heading"><div class="panel-heading"><span class="section-number">03</span><h2 id="list-heading">Your tasks</h2></div><button id="refresh-tasks" type="button" class="refresh-button" disabled><span aria-hidden="true">↻</span> Refresh</button></div>
-        <div class="filter-bar">
-          <div class="filters" role="group" aria-label="Filter by completion status">
-            <button type="button" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" data-filter="incomplete" aria-pressed="false">Incomplete</button>
-            <button type="button" data-filter="completed" aria-pressed="false">Completed</button>
-          </div>
-          <label class="category-filter-label" for="category-filter">Category
-            <select id="category-filter" disabled>
-              <option value="">All categories</option>
-            </select>
-          </label>
-        </div>
-        <p class="request-preview">REST request: <code id="request-preview">GET /tasks?select=*,categories(name)</code></p>
-        <ul id="task-list" class="task-list" aria-busy="true"><li class="empty-state"><span class="empty-icon" aria-hidden="true">☷</span><h3>Loading your tasks</h3><p>Just a moment while we connect.</p></li></ul>
-        <p id="list-summary" class="list-summary">Tasks are stored in the shared database.</p>
-      </section>
+      <span class="student">Student <b id="student-id">72930</b></span>
     </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <div>
+        <h1>My tasks</h1>
+        <p class="muted">Group tasks into categories and filter what you need to see.</p>
+      </div>
+      <button type="button" id="new-task-btn" class="btn btn-primary" disabled>+ New task</button>
+    </header>
+
+    <div id="notice" class="notice" role="status" aria-live="polite">Connecting to Supabase…</div>
+
+    <!-- Categories: list + filter + creation -->
+    <section class="card" aria-labelledby="categories-title">
+      <div class="card-head">
+        <h2 id="categories-title">Categories</h2>
+        <span class="muted small">Click a category to show only its tasks</span>
+      </div>
+      <div id="category-chips" class="chips" role="group" aria-label="Filter by category"></div>
+      <form id="category-form" class="row-form" autocomplete="off">
+        <label class="sr-only" for="new-category">New category name</label>
+        <input id="new-category" type="text" maxlength="60" placeholder="New category, e.g. Hobby" required disabled>
+        <button type="submit" class="btn btn-outline" disabled>Add category</button>
+      </form>
+    </section>
+
+    <!-- Tasks -->
+    <section class="card" aria-labelledby="tasks-title">
+      <div class="card-head">
+        <h2 id="tasks-title">Tasks <span id="task-counter" class="counter">0</span></h2>
+        <div class="toolbar">
+          <label for="status-filter" class="small muted">Status</label>
+          <select id="status-filter" disabled>
+            <option value="all">All tasks</option>
+            <option value="incomplete">Incomplete</option>
+            <option value="completed">Completed</option>
+          </select>
+          <button type="button" id="reload-btn" class="btn btn-ghost" title="Reload from database">⟳ Reload</button>
+        </div>
+      </div>
+      <p class="request small"><span class="muted">Request sent:</span> <code id="last-request">–</code></p>
+      <ul id="tasks" class="tasks" aria-live="polite"></ul>
+      <p id="empty" class="empty" hidden></p>
+    </section>
   </main>
-  <footer class="site-footer"><span>Team Project · Advanced Task Manager</span><span>Data stored in Supabase (PostgreSQL)</span></footer>
-  <template id="task-template">
-    <li class="task-item">
-      <div class="task-topline"><span class="task-status"></span><span class="task-category"></span><span class="task-reference"></span></div>
-      <h3 class="task-title"></h3>
-      <p class="task-description"></p>
-      <div class="task-actions"><button type="button" class="toggle-task"></button><div class="task-manage"><button type="button" class="edit-task">Edit</button><button type="button" class="delete-task">Delete</button></div></div>
-    </li>
-  </template>
-  <noscript><p class="noscript-message">Please enable JavaScript to load and manage tasks.</p></noscript>
+
+  <footer class="footer container small muted">
+    Vistula University · Team Project – IT · Data stored in Supabase (PostgreSQL)
+  </footer>
+
+  <!-- Create / edit task dialog -->
+  <dialog id="task-dialog" aria-labelledby="dialog-title">
+    <form id="task-form" method="dialog" novalidate>
+      <h2 id="dialog-title">New task</h2>
+      <label for="f-title">Title *</label>
+      <input id="f-title" name="title" type="text" maxlength="200" required>
+      <label for="f-category">Category *</label>
+      <select id="f-category" name="category" required></select>
+      <label for="f-description">Description</label>
+      <textarea id="f-description" name="description" rows="4" maxlength="5000" placeholder="Optional"></textarea>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="cancel-btn" class="btn btn-ghost">Cancel</button>
+        <button type="submit" id="save-btn" class="btn btn-primary">Save task</button>
+      </div>
+    </form>
+  </dialog>
+
+  <noscript>TaskFlow needs JavaScript to load your tasks.</noscript>
 </body>
 </html>

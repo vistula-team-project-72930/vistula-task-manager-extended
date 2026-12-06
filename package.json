@@ -1,14 +1,14 @@
 {
-  "name": "vistula-task-manager-extended",
-  "version": "2.0.0",
+  "name": "taskflow",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Vistula Team Project task manager with categories, using the Supabase REST API.",
+  "description": "TaskFlow - task manager with categories using the Supabase REST API (student 72930).",
   "scripts": {
     "start": "python main.py",
-    "test": "node --test tests/api.test.js",
+    "test": "node --test tests/rest.test.js",
     "test:e2e": "playwright test",
-    "test:live": "node scripts/check-live.mjs"
+    "test:live": "node scripts/live-check.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1"
