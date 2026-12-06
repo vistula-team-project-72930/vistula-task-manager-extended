@@ -207,5 +207,5 @@ I worked in a pair with student **73701** ([vistula-team-project-73701](https://
 
 Merged Pull Requests:
 
-- **Partner's contribution to this repository:** __PR_INTO_MINE__
-- **My contribution to my partner's repository:** __PR_INTO_PARTNER__
+- **Partner's contribution to this repository:** [Add statistics page - 73701](https://github.com/vistula-team-project-72930/vistula-task-manager-extended/pull/1) (author: 73701, reviewed and merged by 72930)
+- **My contribution to my partner's repository:** [Add statistics page - 72930](https://github.com/vistula-team-project-73701/vistula-task-manager-extended/pull/1) (author: 72930, reviewed and merged by 73701)
